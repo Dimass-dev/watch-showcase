@@ -20,6 +20,9 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
     if (!section) return;
 
     const ctx = gsap.context(() => {
+      let lastGaugeText = '';
+      let lastActiveLayer = -1;
+
       ScrollTrigger.create({
         trigger: section,
         start: 'top bottom',
@@ -33,18 +36,23 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
           const rampUp = Math.max(0, Math.min(1, (p - 0.08) / 0.26));
           const rampDown = 1 - Math.max(0, Math.min(1, (p - 0.76) / 0.22));
           const explodeFactor = rampUp * rampDown;
-          if (explodeGaugeRef.current) {
-            explodeGaugeRef.current.textContent = `+${(explodeFactor * 14.2).toFixed(1)} ММ`;
+          const gaugeText = `+${(explodeFactor * 14.2).toFixed(1)} ММ`;
+          if (explodeGaugeRef.current && gaugeText !== lastGaugeText) {
+            lastGaugeText = gaugeText;
+            explodeGaugeRef.current.textContent = gaugeText;
           }
 
           const activeLayer = Math.min(
             CALIBRE_LAYERS.length - 1,
             Math.max(0, Math.floor(p * CALIBRE_LAYERS.length))
           );
-          layerRefs.current.forEach((el, idx) => {
-            if (!el) return;
-            el.dataset.active = idx === activeLayer ? 'true' : 'false';
-          });
+          if (activeLayer !== lastActiveLayer) {
+            lastActiveLayer = activeLayer;
+            layerRefs.current.forEach((el, idx) => {
+              if (!el) return;
+              el.dataset.active = idx === activeLayer ? 'true' : 'false';
+            });
+          }
         },
       });
 
@@ -116,7 +124,7 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
                   layerRefs.current[idx] = el;
                 }}
                 data-active={idx === 0 ? 'true' : 'false'}
-                className="horology-glass p-5 transition-all duration-300 border-l-2 border-l-steel/15 data-[active=true]:border-l-champagne data-[active=true]:bg-obsidian-800/80"
+                className="horology-glass p-5 transition-colors duration-300 border-l-2 border-l-steel/15 data-[active=true]:border-l-champagne data-[active=true]:bg-obsidian-800/80"
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="tabular-nums-mono text-[10px] tracking-[0.2em] uppercase text-champagne">
@@ -148,7 +156,7 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
             ].map((stat) => (
               <div
                 key={stat.v}
-                className="border border-steel/12 bg-obsidian/70 backdrop-blur-sm px-3.5 py-3 text-center"
+                className="border border-steel/12 bg-obsidian/84 px-3.5 py-3 text-center"
               >
                 <p className="tabular-nums-mono text-base text-steel-bright">{stat.k}</p>
                 <p className="mt-0.5 font-mono text-[10px] tracking-[0.16em] uppercase text-steel-muted">

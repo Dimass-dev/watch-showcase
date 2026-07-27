@@ -71,6 +71,14 @@ const EXPLODE_Z_OFFSETS: Record<string, number> = {
   'Clasp DGG': -0.64,
 };
 
+const CORE_PILLAR_POSITIONS: ReadonlyArray<[number, number, number]> = Array.from(
+  { length: 8 },
+  (_, idx) => {
+    const angle = (idx / 8) * Math.PI * 2;
+    return [Math.cos(angle) * 0.56, Math.sin(angle) * 0.56, 0.04];
+  }
+);
+
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -84,91 +92,110 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function blendPoses(a: KeyframePose, b: KeyframePose, t: number): KeyframePose {
-  const k = clamp01(t);
+interface PoseSet {
+  heroStart: KeyframePose;
+  macroDial: KeyframePose;
+  macroBezel: KeyframePose;
+  macroPushers: KeyframePose;
+  calibreExploded: KeyframePose;
+  editionsStage: KeyframePose;
+  specsFinale: KeyframePose;
+}
+
+function createPoseSet(isCompact: boolean): PoseSet {
+  const xOffset = isCompact ? 0 : 1;
   return {
-    camPos: [
-      lerp(a.camPos[0], b.camPos[0], k),
-      lerp(a.camPos[1], b.camPos[1], k),
-      lerp(a.camPos[2], b.camPos[2], k),
-    ],
-    lookAt: [
-      lerp(a.lookAt[0], b.lookAt[0], k),
-      lerp(a.lookAt[1], b.lookAt[1], k),
-      lerp(a.lookAt[2], b.lookAt[2], k),
-    ],
-    watchPos: [
-      lerp(a.watchPos[0], b.watchPos[0], k),
-      lerp(a.watchPos[1], b.watchPos[1], k),
-      lerp(a.watchPos[2], b.watchPos[2], k),
-    ],
-    watchRot: [
-      lerp(a.watchRot[0], b.watchRot[0], k),
-      lerp(a.watchRot[1], b.watchRot[1], k),
-      lerp(a.watchRot[2], b.watchRot[2], k),
-    ],
-    watchScale: lerp(a.watchScale, b.watchScale, k),
+    heroStart: {
+      camPos: [0.35, 0.25, isCompact ? 7.6 : 6.1],
+      lookAt: [0, 0, 0],
+      watchPos: [0.78 * xOffset, -0.06, 0],
+      watchRot: [-0.14, -0.34, 0.04],
+      watchScale: isCompact ? 0.56 : 0.68,
+    },
+    macroDial: {
+      camPos: [0.08, 0.08, isCompact ? 4.4 : 3.45],
+      lookAt: [0.05, 0.02, 0.2],
+      watchPos: [0.18 * xOffset, 0.0, 0],
+      watchRot: [-0.04, 0.08, 0.0],
+      watchScale: isCompact ? 0.64 : 0.76,
+    },
+    macroBezel: {
+      camPos: [-1.85, 1.15, isCompact ? 4.1 : 3.15],
+      lookAt: [0.0, 0.12, 0.25],
+      watchPos: [-0.16 * xOffset, -0.04, 0],
+      watchRot: [0.18, 0.36, -0.06],
+      watchScale: isCompact ? 0.64 : 0.76,
+    },
+    macroPushers: {
+      camPos: [2.85, -0.22, isCompact ? 3.5 : 2.65],
+      lookAt: [0.12, -0.04, 0.0],
+      watchPos: [0.22 * xOffset, 0.02, 0],
+      watchRot: [-0.08, -0.22, 0.04],
+      watchScale: isCompact ? 0.62 : 0.74,
+    },
+    calibreExploded: {
+      camPos: [-3.35, 1.18, isCompact ? 6.4 : 5.1],
+      lookAt: [0.15, -0.02, 0.0],
+      watchPos: [0.82 * xOffset, 0.0, 0],
+      watchRot: [0.06, 0.28, -0.04],
+      watchScale: isCompact ? 0.52 : 0.64,
+    },
+    editionsStage: {
+      camPos: [0.3, 0.28, isCompact ? 7.2 : 5.65],
+      lookAt: [0, 0, 0],
+      watchPos: [-0.88 * xOffset, isCompact ? 0.3 : 0.0, 0],
+      watchRot: [-0.1, 0.34, -0.03],
+      watchScale: isCompact ? 0.56 : 0.68,
+    },
+    specsFinale: {
+      camPos: [1.35, -0.85, isCompact ? 8.2 : 6.7],
+      lookAt: [0, -0.15, 0],
+      watchPos: [0.95 * xOffset, 0.35, -0.4],
+      watchRot: [-0.26, -0.58, 0.08],
+      watchScale: isCompact ? 0.52 : 0.62,
+    },
   };
 }
 
-function computeTargetPose(isCompact: boolean): { pose: KeyframePose; explode: number } {
-  const xOffset = isCompact ? 0 : 1;
+const DESKTOP_POSES = createPoseSet(false);
+const COMPACT_POSES = createPoseSet(true);
 
-  const heroStart: KeyframePose = {
-    camPos: [0.35, 0.25, isCompact ? 7.6 : 6.1],
-    lookAt: [0, 0, 0],
-    watchPos: [0.78 * xOffset, -0.06, 0],
-    watchRot: [-0.14, -0.34, 0.04],
-    watchScale: isCompact ? 0.56 : 0.68,
-  };
+// Pre-allocated scratch poses so useFrame performs zero heap allocations per frame
+const SCRATCH_POSE: KeyframePose = {
+  camPos: [0, 0, 0],
+  lookAt: [0, 0, 0],
+  watchPos: [0, 0, 0],
+  watchRot: [0, 0, 0],
+  watchScale: 1,
+};
 
-  const macroDial: KeyframePose = {
-    camPos: [0.08, 0.08, isCompact ? 4.4 : 3.45],
-    lookAt: [0.05, 0.02, 0.2],
-    watchPos: [0.18 * xOffset, 0.0, 0],
-    watchRot: [-0.04, 0.08, 0.0],
-    watchScale: isCompact ? 0.64 : 0.76,
-  };
+const SCRATCH_MACRO_POSE: KeyframePose = {
+  camPos: [0, 0, 0],
+  lookAt: [0, 0, 0],
+  watchPos: [0, 0, 0],
+  watchRot: [0, 0, 0],
+  watchScale: 1,
+};
 
-  const macroBezel: KeyframePose = {
-    camPos: [-1.85, 1.15, isCompact ? 4.1 : 3.15],
-    lookAt: [0.0, 0.12, 0.25],
-    watchPos: [-0.16 * xOffset, -0.04, 0],
-    watchRot: [0.18, 0.36, -0.06],
-    watchScale: isCompact ? 0.64 : 0.76,
-  };
+function blendPoseInto(out: KeyframePose, a: KeyframePose, b: KeyframePose, t: number): void {
+  const k = clamp01(t);
+  out.camPos[0] = lerp(a.camPos[0], b.camPos[0], k);
+  out.camPos[1] = lerp(a.camPos[1], b.camPos[1], k);
+  out.camPos[2] = lerp(a.camPos[2], b.camPos[2], k);
+  out.lookAt[0] = lerp(a.lookAt[0], b.lookAt[0], k);
+  out.lookAt[1] = lerp(a.lookAt[1], b.lookAt[1], k);
+  out.lookAt[2] = lerp(a.lookAt[2], b.lookAt[2], k);
+  out.watchPos[0] = lerp(a.watchPos[0], b.watchPos[0], k);
+  out.watchPos[1] = lerp(a.watchPos[1], b.watchPos[1], k);
+  out.watchPos[2] = lerp(a.watchPos[2], b.watchPos[2], k);
+  out.watchRot[0] = lerp(a.watchRot[0], b.watchRot[0], k);
+  out.watchRot[1] = lerp(a.watchRot[1], b.watchRot[1], k);
+  out.watchRot[2] = lerp(a.watchRot[2], b.watchRot[2], k);
+  out.watchScale = lerp(a.watchScale, b.watchScale, k);
+}
 
-  const macroPushers: KeyframePose = {
-    camPos: [2.85, -0.22, isCompact ? 3.5 : 2.65],
-    lookAt: [0.12, -0.04, 0.0],
-    watchPos: [0.22 * xOffset, 0.02, 0],
-    watchRot: [-0.08, -0.22, 0.04],
-    watchScale: isCompact ? 0.62 : 0.74,
-  };
-
-  const calibreExploded: KeyframePose = {
-    camPos: [-3.35, 1.18, isCompact ? 6.4 : 5.1],
-    lookAt: [0.15, -0.02, 0.0],
-    watchPos: [0.82 * xOffset, 0.0, 0],
-    watchRot: [0.06, 0.28, -0.04],
-    watchScale: isCompact ? 0.52 : 0.64,
-  };
-
-  const editionsStage: KeyframePose = {
-    camPos: [0.3, 0.28, isCompact ? 7.2 : 5.65],
-    lookAt: [0, 0, 0],
-    watchPos: [-0.88 * xOffset, isCompact ? 0.3 : 0.0, 0],
-    watchRot: [-0.1, 0.34, -0.03],
-    watchScale: isCompact ? 0.56 : 0.68,
-  };
-
-  const specsFinale: KeyframePose = {
-    camPos: [1.35, -0.85, isCompact ? 8.2 : 6.7],
-    lookAt: [0, -0.15, 0],
-    watchPos: [0.95 * xOffset, 0.35, -0.4],
-    watchRot: [-0.26, -0.58, 0.08],
-    watchScale: isCompact ? 0.52 : 0.62,
-  };
+function computeTargetPose(isCompact: boolean, outPose: KeyframePose): number {
+  const poses = isCompact ? COMPACT_POSES : DESKTOP_POSES;
 
   const h = scrollState.heroProgress;
   const m = scrollState.macroProgress;
@@ -177,25 +204,29 @@ function computeTargetPose(isCompact: boolean): { pose: KeyframePose; explode: n
   const s = scrollState.specsProgress;
 
   // Start with Hero -> Macro Dial transition
-  let pose = blendPoses(heroStart, macroDial, smoothstep(0.15, 1.0, h));
+  blendPoseInto(outPose, poses.heroStart, poses.macroDial, smoothstep(0.15, 1.0, h));
 
   // Macro Inspection pinned sequence (Dial -> Bezel -> Pushers)
   if (m > 0.001) {
-    let macroPose: KeyframePose;
     if (m < 0.5) {
-      macroPose = blendPoses(macroDial, macroBezel, smoothstep(0.05, 0.48, m));
+      blendPoseInto(SCRATCH_MACRO_POSE, poses.macroDial, poses.macroBezel, smoothstep(0.05, 0.48, m));
     } else {
-      macroPose = blendPoses(macroBezel, macroPushers, smoothstep(0.52, 0.95, m));
+      blendPoseInto(
+        SCRATCH_MACRO_POSE,
+        poses.macroBezel,
+        poses.macroPushers,
+        smoothstep(0.52, 0.95, m)
+      );
     }
     const macroWeight = smoothstep(0.0, 0.08, m);
-    pose = blendPoses(pose, macroPose, macroWeight);
+    blendPoseInto(outPose, outPose, SCRATCH_MACRO_POSE, macroWeight);
   }
 
   // Calibre & Architecture exploded view
   let explode = 0;
   if (c > 0.001) {
     const enterCalibre = smoothstep(0.0, 0.28, c);
-    pose = blendPoses(pose, calibreExploded, enterCalibre);
+    blendPoseInto(outPose, outPose, poses.calibreExploded, enterCalibre);
     // Smooth trapezoid: expand in, hold during reading, close cleanly on exit
     const rampUp = smoothstep(0.08, 0.34, c);
     const rampDown = 1 - smoothstep(0.76, 0.98, c);
@@ -205,17 +236,17 @@ function computeTargetPose(isCompact: boolean): { pose: KeyframePose; explode: n
   // Edition Switcher showcase
   if (e > 0.001) {
     const enterEditions = smoothstep(0.0, 0.35, e);
-    pose = blendPoses(pose, editionsStage, enterEditions);
+    blendPoseInto(outPose, outPose, poses.editionsStage, enterEditions);
     explode *= 1 - smoothstep(0.0, 0.15, e);
   }
 
   // Specs & Footer atmospheric close
   if (s > 0.001) {
     const enterSpecs = smoothstep(0.0, 0.55, s);
-    pose = blendPoses(pose, specsFinale, enterSpecs);
+    blendPoseInto(outPose, outPose, poses.specsFinale, enterSpecs);
   }
 
-  return { pose, explode };
+  return explode;
 }
 
 function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
@@ -236,10 +267,10 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
   );
 
   // Clone GLB hierarchy + materials once so we own every material instance safely
-  const { clonedScene, basePositions, namedNodes, trackedMaterials } = useMemo(() => {
+  const { clonedScene, explodeTargets, secondsHand, trackedMaterials } = useMemo(() => {
     const root = scene.clone(true);
-    const positions = new Map<string, THREE.Vector3>();
-    const nodes = new Map<string, THREE.Object3D>();
+    const targets: Array<{ node: THREE.Object3D; baseZ: number; zOffset: number }> = [];
+    let handSeconds: THREE.Object3D | null = null;
     const mats: {
       bezel: THREE.MeshStandardMaterial[];
       buttonMetal: THREE.MeshStandardMaterial[];
@@ -256,14 +287,17 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
 
     root.traverse((obj) => {
       if (obj.name) {
-        nodes.set(obj.name, obj);
-        positions.set(obj.name, obj.position.clone());
+        const zOffset = EXPLODE_Z_OFFSETS[obj.name];
+        if (zOffset !== undefined) {
+          targets.push({ node: obj, baseZ: obj.position.z, zOffset });
+        }
+        if (obj.name === 'Hand Seconds') {
+          handSeconds = obj;
+        }
       }
 
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
 
         const cloneAndTrack = (mat: THREE.Material): THREE.Material => {
           const cloned = mat.clone();
@@ -309,26 +343,32 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
 
     return {
       clonedScene: root,
-      basePositions: positions,
-      namedNodes: nodes,
+      explodeTargets: targets,
+      secondsHand: handSeconds as THREE.Object3D | null,
       trackedMaterials: mats,
     };
   }, [scene]);
 
-  // Scratch Color instances to avoid per-frame allocations
-  const targetColors = useMemo(
-    () => ({
-      bezel: new THREE.Color(),
-      buttonMetal: new THREE.Color(),
-      handAccent: new THREE.Color(),
-      backplate: new THREE.Color(),
-      band: new THREE.Color(),
-      keyLight: new THREE.Color(),
-      rimLight: new THREE.Color(),
-      accentLight: new THREE.Color(),
-    }),
-    []
-  );
+  // Pre-parsed Color instances per active edition to avoid per-frame hex parsing
+  const targetColors = useMemo(() => {
+    const cfg = editionData.materials;
+    return {
+      bezel: new THREE.Color(cfg.bezelColor),
+      buttonMetal: new THREE.Color(cfg.buttonMetalColor),
+      handAccent: new THREE.Color(cfg.handAccentColor),
+      backplate: new THREE.Color(cfg.backplateColor),
+      band: new THREE.Color(cfg.bandTint),
+      keyLight: new THREE.Color(cfg.keyLightColor),
+      rimLight: new THREE.Color(cfg.rimLightColor),
+      accentLight: new THREE.Color(cfg.accentLightColor),
+    };
+  }, [editionData]);
+
+  const materialsSettledRef = useRef(false);
+
+  useEffect(() => {
+    materialsSettledRef.current = false;
+  }, [editionData]);
 
   useEffect(() => {
     scrollState.isLoaded = true;
@@ -352,6 +392,7 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
   }, [clonedScene]);
 
   const currentExplodeRef = useRef(0);
+  const lastAppliedExplodeRef = useRef(-1);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
@@ -359,8 +400,9 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
     const isCompact = size.width < 1024;
     const dampLambda = 4.6;
 
-    // 1. Camera + Watch Rig Pose
-    const { pose, explode } = computeTargetPose(isCompact);
+    // 1. Camera + Watch Rig Pose (allocation-free)
+    const explode = computeTargetPose(isCompact, SCRATCH_POSE);
+    const pose = SCRATCH_POSE;
 
     // Subtle breathing motion & gentle pointer parallax
     const floatY = Math.sin(elapsed * 1.15) * 0.035;
@@ -436,78 +478,98 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
 
     // 2. Smoothly animate exploded calibre layers along dial axis (+Z/-Z)
     currentExplodeRef.current = THREE.MathUtils.damp(currentExplodeRef.current, explode, 5.2, dt);
-    const ex = currentExplodeRef.current;
+    const ex = currentExplodeRef.current < 0.0005 && explode === 0 ? 0 : currentExplodeRef.current;
 
-    for (const [nodeName, zOffset] of Object.entries(EXPLODE_Z_OFFSETS)) {
-      const node = namedNodes.get(nodeName);
-      const base = basePositions.get(nodeName);
-      if (node && base) {
-        node.position.z = base.z + zOffset * ex;
+    if (Math.abs(ex - lastAppliedExplodeRef.current) > 0.0001) {
+      lastAppliedExplodeRef.current = ex;
+      for (let i = 0; i < explodeTargets.length; i++) {
+        const target = explodeTargets[i];
+        target.node.position.z = target.baseZ + target.zOffset * ex;
       }
     }
 
     // Reveal inner machined calibre rings when exploded
     if (coreRingsRef.current) {
       const ringVisibility = smoothstep(0.08, 0.45, ex);
-      coreRingsRef.current.visible = ringVisibility > 0.01;
-      coreRingsRef.current.scale.setScalar(0.88 + ringVisibility * 0.12);
-      coreRingsRef.current.rotation.z = elapsed * 0.22;
+      const isVisible = ringVisibility > 0.01;
+      coreRingsRef.current.visible = isVisible;
+      if (isVisible) {
+        coreRingsRef.current.scale.setScalar(0.88 + ringVisibility * 0.12);
+        coreRingsRef.current.rotation.z = elapsed * 0.22;
+      }
     }
 
     // 3. Live mechanical chronograph second hand sweep (28,800 vph = 8 ticks/sec)
-    const secondsHand = namedNodes.get('Hand Seconds');
     if (secondsHand) {
       const steppedSeconds = Math.floor(elapsed * 8) / 8;
       secondsHand.rotation.y = -(steppedSeconds / 60) * Math.PI * 2;
     }
 
     // 4. Smoothly interpolate PBR finishes & studio lighting for active edition
-    const cfg = editionData.materials;
-    const matLerp = 1 - Math.exp(-5.0 * dt);
+    if (!materialsSettledRef.current) {
+      const cfg = editionData.materials;
+      const matLerp = 1 - Math.exp(-5.0 * dt);
+      let maxDelta = 0;
 
-    targetColors.bezel.set(cfg.bezelColor);
-    targetColors.buttonMetal.set(cfg.buttonMetalColor);
-    targetColors.handAccent.set(cfg.handAccentColor);
-    targetColors.backplate.set(cfg.backplateColor);
-    targetColors.band.set(cfg.bandTint);
+      const trackColorDelta = (c: THREE.Color, target: THREE.Color) => {
+        const d =
+          Math.abs(c.r - target.r) + Math.abs(c.g - target.g) + Math.abs(c.b - target.b);
+        if (d > maxDelta) maxDelta = d;
+      };
 
-    for (const m of trackedMaterials.bezel) {
-      m.color.lerp(targetColors.bezel, matLerp);
-      m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
-      m.roughness = lerp(m.roughness, cfg.bezelRoughness, matLerp);
-      m.envMapIntensity = lerp(m.envMapIntensity, cfg.envIntensity, matLerp);
-    }
-    for (const m of trackedMaterials.buttonMetal) {
-      m.color.lerp(targetColors.buttonMetal, matLerp);
-      m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
-      m.roughness = lerp(m.roughness, Math.max(0.14, cfg.bezelRoughness - 0.03), matLerp);
-    }
-    for (const m of trackedMaterials.handAccent) {
-      m.color.lerp(targetColors.handAccent, matLerp);
-      m.metalness = lerp(m.metalness, 0.92, matLerp);
-      m.roughness = lerp(m.roughness, 0.18, matLerp);
-    }
-    for (const m of trackedMaterials.backplate) {
-      m.color.lerp(targetColors.backplate, matLerp);
-      m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
-      m.roughness = lerp(m.roughness, cfg.bezelRoughness + 0.04, matLerp);
-    }
-    for (const m of trackedMaterials.band) {
-      m.color.lerp(targetColors.band, matLerp);
-    }
+      for (const m of trackedMaterials.bezel) {
+        m.color.lerp(targetColors.bezel, matLerp);
+        m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
+        m.roughness = lerp(m.roughness, cfg.bezelRoughness, matLerp);
+        m.envMapIntensity = lerp(m.envMapIntensity, cfg.envIntensity, matLerp);
+        trackColorDelta(m.color, targetColors.bezel);
+      }
+      for (const m of trackedMaterials.buttonMetal) {
+        m.color.lerp(targetColors.buttonMetal, matLerp);
+        m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
+        m.roughness = lerp(m.roughness, Math.max(0.14, cfg.bezelRoughness - 0.03), matLerp);
+        trackColorDelta(m.color, targetColors.buttonMetal);
+      }
+      for (const m of trackedMaterials.handAccent) {
+        m.color.lerp(targetColors.handAccent, matLerp);
+        m.metalness = lerp(m.metalness, 0.92, matLerp);
+        m.roughness = lerp(m.roughness, 0.18, matLerp);
+        trackColorDelta(m.color, targetColors.handAccent);
+      }
+      for (const m of trackedMaterials.backplate) {
+        m.color.lerp(targetColors.backplate, matLerp);
+        m.metalness = lerp(m.metalness, cfg.bezelMetalness, matLerp);
+        m.roughness = lerp(m.roughness, cfg.bezelRoughness + 0.04, matLerp);
+        trackColorDelta(m.color, targetColors.backplate);
+      }
+      for (const m of trackedMaterials.band) {
+        m.color.lerp(targetColors.band, matLerp);
+        trackColorDelta(m.color, targetColors.band);
+      }
 
-    if (keyLightRef.current) {
-      targetColors.keyLight.set(cfg.keyLightColor);
-      keyLightRef.current.color.lerp(targetColors.keyLight, matLerp);
-    }
-    if (rimLightRef.current) {
-      targetColors.rimLight.set(cfg.rimLightColor);
-      rimLightRef.current.color.lerp(targetColors.rimLight, matLerp);
-      rimLightRef.current.intensity = lerp(rimLightRef.current.intensity, cfg.rimLightIntensity, matLerp);
-    }
-    if (accentLightRef.current) {
-      targetColors.accentLight.set(cfg.accentLightColor);
-      accentLightRef.current.color.lerp(targetColors.accentLight, matLerp);
+      if (keyLightRef.current) {
+        keyLightRef.current.color.lerp(targetColors.keyLight, matLerp);
+        trackColorDelta(keyLightRef.current.color, targetColors.keyLight);
+      }
+      if (rimLightRef.current) {
+        rimLightRef.current.color.lerp(targetColors.rimLight, matLerp);
+        rimLightRef.current.intensity = lerp(
+          rimLightRef.current.intensity,
+          cfg.rimLightIntensity,
+          matLerp
+        );
+        trackColorDelta(rimLightRef.current.color, targetColors.rimLight);
+        const rimDelta = Math.abs(rimLightRef.current.intensity - cfg.rimLightIntensity);
+        if (rimDelta > maxDelta) maxDelta = rimDelta;
+      }
+      if (accentLightRef.current) {
+        accentLightRef.current.color.lerp(targetColors.accentLight, matLerp);
+        trackColorDelta(accentLightRef.current.color, targetColors.accentLight);
+      }
+
+      if (maxDelta < 0.001) {
+        materialsSettledRef.current = true;
+      }
     }
   });
 
@@ -521,7 +583,6 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
         position={[4.2, 5.4, 5.0]}
         intensity={2.4}
         color="#F3F6FA"
-        castShadow
       />
 
       {/* Dramatic cool/warm rim backlight */}
@@ -544,7 +605,7 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
       />
 
       {/* Procedural Swiss-studio reflection rig (zero external HDRI fetches) */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
           intensity={3.4}
@@ -611,19 +672,12 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
               />
             </mesh>
             {/* Column-wheel micro pillar accents */}
-            {Array.from({ length: 8 }).map((_, idx) => {
-              const angle = (idx / 8) * Math.PI * 2;
-              return (
-                <mesh
-                  key={idx}
-                  position={[Math.cos(angle) * 0.56, Math.sin(angle) * 0.56, 0.04]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                >
-                  <cylinderGeometry args={[0.045, 0.045, 0.24, 12]} />
-                  <meshStandardMaterial color="#DFC690" metalness={0.96} roughness={0.18} />
-                </mesh>
-              );
-            })}
+            {CORE_PILLAR_POSITIONS.map((pos, idx) => (
+              <mesh key={idx} position={pos} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.045, 0.045, 0.24, 12]} />
+                <meshStandardMaterial color="#DFC690" metalness={0.96} roughness={0.18} />
+              </mesh>
+            ))}
           </group>
         </group>
       </group>
@@ -634,6 +688,8 @@ function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
         scale={12}
         blur={2.8}
         far={6}
+        resolution={256}
+        frames={1}
         color="#040507"
       />
     </>
@@ -644,15 +700,17 @@ export default function Scene3D({ activeEdition, onModelReady }: Scene3DProps) {
   return (
     <div
       className="fixed inset-0 z-0 pointer-events-none select-none"
+      style={{ contain: 'strict' }}
       aria-hidden="true"
     >
       <CanvasErrorBoundary>
         <Canvas
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           camera={{ position: [0.35, 0.25, 6.1], fov: 32, near: 0.1, far: 60 }}
           gl={{
             antialias: true,
-            alpha: true,
+            alpha: false,
+            stencil: false,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.12,

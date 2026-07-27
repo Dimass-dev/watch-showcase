@@ -14,6 +14,7 @@ import { WATCH_EDITIONS, type EditionId } from './data/watchData';
 import { scrollState } from './state/scrollState';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function App() {
   const [activeEditionId, setActiveEditionId] = useState<EditionId>('noir-gold');
@@ -115,7 +116,7 @@ export default function App() {
       <div className="fixed top-0 inset-x-0 z-50 h-[2px] bg-transparent pointer-events-none">
         <div
           ref={scrollBarRef}
-          className="h-full w-full origin-left transition-colors duration-500"
+          className="h-full w-full origin-left will-change-transform transition-colors duration-500"
           style={{
             transform: 'scaleX(0)',
             backgroundColor: activeEdition.accentHex,

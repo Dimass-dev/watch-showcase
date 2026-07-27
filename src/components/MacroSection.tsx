@@ -22,6 +22,8 @@ export default function MacroSection({ edition }: MacroSectionProps) {
     if (!section) return;
 
     const ctx = gsap.context(() => {
+      let lastActiveIdx = -1;
+
       // Initial state: first callout visible, others hidden
       cardRefs.current.forEach((card, idx) => {
         if (!card) return;
@@ -37,7 +39,7 @@ export default function MacroSection({ edition }: MacroSectionProps) {
           start: 'top top',
           end: '+=240%',
           pin: true,
-          scrub: 0.55,
+          scrub: 0.25,
           anticipatePin: 1,
           onUpdate: (self) => {
             const p = self.progress;
@@ -48,14 +50,17 @@ export default function MacroSection({ edition }: MacroSectionProps) {
             }
 
             const activeIdx = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
-            if (stepCounterRef.current) {
-              stepCounterRef.current.textContent = `0${activeIdx + 1} / 03`;
-            }
+            if (activeIdx !== lastActiveIdx) {
+              lastActiveIdx = activeIdx;
+              if (stepCounterRef.current) {
+                stepCounterRef.current.textContent = `0${activeIdx + 1} / 03`;
+              }
 
-            pillRefs.current.forEach((pill, i) => {
-              if (!pill) return;
-              pill.dataset.active = i === activeIdx ? 'true' : 'false';
-            });
+              pillRefs.current.forEach((pill, i) => {
+                if (!pill) return;
+                pill.dataset.active = i === activeIdx ? 'true' : 'false';
+              });
+            }
           },
         },
       });
@@ -152,7 +157,7 @@ export default function MacroSection({ edition }: MacroSectionProps) {
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
-            className={`absolute bottom-4 left-0 right-0 sm:left-auto sm:right-auto sm:max-w-sm lg:max-w-md horology-glass p-5 sm:p-6 pointer-events-auto ${callout.positionClass}`}
+            className={`absolute bottom-4 left-0 right-0 sm:left-auto sm:right-auto sm:max-w-sm lg:max-w-md horology-glass p-5 sm:p-6 pointer-events-auto will-change-transform ${callout.positionClass}`}
           >
             <div className="flex items-center justify-between gap-4">
               <span
@@ -191,7 +196,7 @@ export default function MacroSection({ edition }: MacroSectionProps) {
         <div className="h-px w-full bg-steel/15 overflow-hidden">
           <div
             ref={progressBarRef}
-            className="h-full w-full origin-left transition-colors duration-500"
+            className="h-full w-full origin-left will-change-transform transition-colors duration-500"
             style={{
               transform: 'scaleX(0.03)',
               backgroundColor: edition.accentHex,

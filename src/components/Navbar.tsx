@@ -16,7 +16,7 @@ const NAV_ITEMS = [
 export default function Navbar({ edition, onNavigate }: NavbarProps) {
   return (
     <header className="fixed top-0 inset-x-0 z-40 transition-colors duration-500">
-      <div className="bg-obsidian/65 backdrop-blur-md border-b border-steel/10">
+      <div className="bg-obsidian/80 backdrop-blur-sm border-b border-steel/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <button
             type="button"

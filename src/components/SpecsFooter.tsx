@@ -66,11 +66,11 @@ export default function SpecsFooter({ edition, onScrollTop }: SpecsFooterProps) 
         </div>
 
         {/* Compact Technical Specifications Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-steel/12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-steel/12 bg-obsidian/80 backdrop-blur-sm">
           {TECHNICAL_SPECS.map((spec) => (
             <div
               key={spec.label}
-              className="border-r border-b border-steel/12 bg-obsidian/78 backdrop-blur-md p-5 sm:p-6 hover:bg-obsidian-800/75 transition-colors duration-300"
+              className="border-r border-b border-steel/12 p-5 sm:p-6 hover:bg-obsidian-800/75 transition-colors duration-300"
             >
               <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-steel-muted">
                 {spec.category}
