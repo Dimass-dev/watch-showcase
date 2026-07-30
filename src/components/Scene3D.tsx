@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { WATCH_EDITIONS, type EditionId } from '../data/watchData';
 import { scrollState } from '../state/scrollState';
 
-useGLTF.preload('/models/watch.glb');
+useGLTF.preload('/models/watch.glb', '/draco/');
 
 interface Scene3DProps {
   activeEdition: EditionId;
@@ -40,7 +40,7 @@ class CanvasErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
               WEBGL STUDIO FALLBACK
             </p>
             <p className="mt-2 text-sm text-steel-muted">
-              3D-рендер требует аппаратного ускорения WebGL.
+              3D rendering requires WebGL hardware acceleration.
             </p>
           </div>
         </div>
@@ -250,7 +250,7 @@ function computeTargetPose(isCompact: boolean, outPose: KeyframePose): number {
 }
 
 function WatchModel({ activeEdition, onModelReady }: Scene3DProps) {
-  const { scene } = useGLTF('/models/watch.glb');
+  const { scene } = useGLTF('/models/watch.glb', '/draco/');
   const { camera, size } = useThree();
 
   const rigRef = useRef<THREE.Group>(null);

@@ -135,7 +135,7 @@ export default function App() {
           >
             <div className="w-10 h-10 rounded-full border border-champagne/30 border-t-champagne animate-spin" />
             <p className="font-mono text-[11px] tracking-[0.28em] uppercase text-steel-muted">
-              КАЛИБРОВКА СТУДИИ · CAL. 01
+              CALIBRATING STUDIO · CAL. 01
             </p>
           </motion.div>
         )}

@@ -67,7 +67,7 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
               className="font-mono text-[11px] tracking-[0.26em] uppercase transition-colors duration-500"
               style={{ color: edition.accentSoftHex }}
             >
-              МАНУФАКТУРА · {edition.ref}
+              MANUFACTURE · {edition.ref}
             </span>
           </div>
 
@@ -78,12 +78,12 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
                 className="block italic font-normal text-4xl sm:text-5xl xl:text-[3.4rem] mt-1 transition-colors duration-500"
                 style={{ color: edition.accentSoftHex }}
               >
-                Calibre 01 Chronographe
+                Calibre 01 Chronograph
               </span>
             </h1>
             <p className="max-w-md text-sm sm:text-base leading-relaxed text-steel-muted font-light">
-              Механический хронограф с колонным колесом, вертикальным сцеплением и ручной отделкой
-              мостов. Инженерная скульптура из стали, сапфира и света.
+              Column-wheel mechanical chronograph with vertical clutch architecture and hand-beveled
+              bridges. Engineered in brushed steel, sapphire, and studio light.
             </p>
           </div>
 
@@ -94,8 +94,7 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
               className="group relative inline-flex items-center gap-3 px-7 py-3.5 text-xs font-mono tracking-[0.22em] uppercase text-obsidian font-medium transition-all duration-300 hover:brightness-110"
               style={{ backgroundColor: edition.accentHex }}
             >
-              <span>Исследовать</span>
-              <span className="text-[10px] opacity-70">EXPLORE</span>
+              <span>Explore</span>
               <ArrowDownRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
             </button>
 
@@ -105,7 +104,7 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
               className="inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-mono tracking-[0.2em] uppercase text-steel-bright border border-steel/20 hover:border-steel/45 bg-obsidian/45 backdrop-blur-sm transition-colors duration-300"
             >
               <Compass className="w-3.5 h-3.5 text-champagne" />
-              <span>Исполнения</span>
+              <span>Editions</span>
             </button>
           </div>
 
@@ -115,26 +114,26 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
           >
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                Частота
+                Frequency
               </p>
               <p className="mt-1 tabular-nums-mono text-sm sm:text-base text-steel-bright">
-                28 800 пк/ч
+                28,800 vph
               </p>
             </div>
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                Запас хода
+                Power Reserve
               </p>
               <p className="mt-1 tabular-nums-mono text-sm sm:text-base text-steel-bright">
-                72 часа
+                72 Hours
               </p>
             </div>
             <div>
               <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                Диаметр
+                Diameter
               </p>
               <p className="mt-1 tabular-nums-mono text-sm sm:text-base text-steel-bright">
-                41,0 мм
+                41.0 mm
               </p>
             </div>
           </div>
@@ -144,7 +143,7 @@ export default function HeroSection({ edition, onExplore, onJumpEditions }: Hero
         <div className="lg:col-span-6 xl:col-span-7 min-h-[34vh] lg:min-h-[60vh] flex items-end justify-end pointer-events-none">
           <div className="hidden lg:flex items-center gap-3 px-4 py-2.5 horology-glass">
             <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-steel-muted">
-              Прокрутите для макро-инспекции
+              Scroll for macro inspection
             </span>
             <span className="w-6 h-px bg-champagne/60" />
             <span className="tabular-nums-mono text-[10px] text-champagne">01 / 05</span>

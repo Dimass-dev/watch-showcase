@@ -6,11 +6,11 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { id: 'hero', label: 'Обзор' },
-  { id: 'macro', label: 'Макро' },
-  { id: 'calibre', label: 'Калибр' },
-  { id: 'editions', label: 'Исполнения' },
-  { id: 'specs', label: 'Спецификация' },
+  { id: 'hero', label: 'Overview' },
+  { id: 'macro', label: 'Macro' },
+  { id: 'calibre', label: 'Calibre' },
+  { id: 'editions', label: 'Editions' },
+  { id: 'specs', label: 'Specs' },
 ];
 
 export default function Navbar({ edition, onNavigate }: NavbarProps) {
@@ -35,12 +35,12 @@ export default function Navbar({ edition, onNavigate }: NavbarProps) {
                 VÉRONIQUE
               </span>
               <span className="block mt-0.5 font-mono text-[10px] tracking-[0.22em] text-steel-muted uppercase">
-                CAL. 01 · CHRONOGRAPHE
+                CAL. 01 · CHRONOGRAPH
               </span>
             </div>
           </button>
 
-          <nav className="hidden md:flex items-center gap-7" aria-label="Разделы">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Sections">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
@@ -66,7 +66,7 @@ export default function Navbar({ edition, onNavigate }: NavbarProps) {
                 color: edition.accentSoftHex,
               }}
             >
-              Запрос
+              Inquire
             </button>
           </div>
         </div>

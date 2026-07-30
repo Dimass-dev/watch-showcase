@@ -47,17 +47,17 @@ export default function SpecsFooter({ edition, onScrollTop }: SpecsFooterProps) 
               className="font-mono text-[11px] tracking-[0.26em] uppercase transition-colors duration-500"
               style={{ color: edition.accentSoftHex }}
             >
-              05 · ТЕХНИЧЕСКОЕ ДОСЬЕ
+              05 · TECHNICAL DOSSIER
             </p>
             <h2 className="mt-2 font-display text-4xl sm:text-5xl text-steel-bright font-normal">
-              Спецификация калибра
+              Calibre Specifications
             </h2>
           </div>
 
           <div className="flex items-center gap-3 font-mono text-xs text-steel-muted">
             <ShieldCheck className="w-4 h-4" style={{ color: edition.accentHex }} />
             <span>
-              Активная конфигурация:{' '}
+              Active configuration:{' '}
               <strong className="text-steel-bright font-normal">
                 {edition.name} ({edition.ref})
               </strong>
@@ -91,21 +91,21 @@ export default function SpecsFooter({ edition, onScrollTop }: SpecsFooterProps) 
           ))}
         </div>
 
-        {/* Private Presentation CTA Banner */}
+        {/* Private Viewing CTA Banner */}
         <div className="horology-glass p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl space-y-2.5">
             <span
               className="font-mono text-[10px] tracking-[0.26em] uppercase"
               style={{ color: edition.accentHex }}
             >
-              ЧАСТНАЯ ПРЕЗЕНТАЦИЯ · БУТИК И МАСТЕРСКАЯ
+              PRIVATE VIEWING · BOUTIQUE &amp; ATELIER
             </span>
             <h3 className="font-display text-3xl sm:text-4xl text-steel-bright font-normal">
-              Запросить индивидуальный просмотр {edition.name}
+              Request a Private Viewing — {edition.name}
             </h3>
             <p className="text-sm text-steel-muted leading-relaxed font-light">
-              Персональная демонстрация калибра Cal. 01 с часовщиком мануфактуры, подбор посадки и
-              резервирование серийного номера ({edition.editionRun}, {edition.price}).
+              Experience Calibre 01 in person with a manufacture watchmaker, explore strap sizing,
+              and reserve an edition number ({edition.editionRun}, {edition.price}).
             </p>
           </div>
 
@@ -119,11 +119,11 @@ export default function SpecsFooter({ edition, onScrollTop }: SpecsFooterProps) 
               {isConfirmed ? (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Заявка оформлена</span>
+                  <span>Request Confirmed</span>
                 </>
               ) : (
                 <>
-                  <span>Записаться в бутик</span>
+                  <span>Book Boutique Viewing</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </>
               )}
@@ -134,23 +134,52 @@ export default function SpecsFooter({ edition, onScrollTop }: SpecsFooterProps) 
               onClick={onScrollTop}
               className="px-5 py-3.5 font-mono text-xs tracking-[0.2em] uppercase text-steel border border-steel/20 hover:border-steel/45 transition-colors duration-300"
             >
-              Наверх
+              Back to Top
             </button>
           </div>
         </div>
 
-        {/* Bottom Legal & Attribution Bar */}
-        <div className="pt-4 border-t border-steel/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[11px] font-mono text-steel-muted">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <span className="text-steel-bright tracking-[0.22em] uppercase">
-              VÉRONIQUE HORLOGERIE
-            </span>
-            <span>© 2026 Мануфактурный шоукейс Cal. 01</span>
+        {/* Bottom Concept Demo Notice & CC BY 4.0 Attribution Bar */}
+        <div className="pt-5 border-t border-steel/10 space-y-3 text-[11px] font-mono text-steel-muted">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="text-steel-bright tracking-[0.22em] uppercase">
+                VÉRONIQUE HORLOGERIE
+              </span>
+              <span className="px-2 py-0.5 text-[10px] tracking-[0.18em] uppercase border border-champagne/40 text-champagne">
+                Concept Demo
+              </span>
+              <span>© 2026 Interactive 3D Product Showcase</span>
+            </div>
+
+            <div className="leading-relaxed">
+              3D Asset:{' '}
+              <a
+                href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-steel underline decoration-steel/40 underline-offset-4 hover:text-champagne transition-colors"
+              >
+                ChronographWatch
+              </a>{' '}
+              by Khronos Group / DGG ·{' '}
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-steel underline decoration-steel/40 underline-offset-4 hover:text-champagne transition-colors"
+              >
+                CC BY 4.0
+              </a>
+            </div>
           </div>
-          <div>
-            3D-модель: Khronos Group{' '}
-            <span className="text-steel">ChronographWatch.glb</span> (glTF Sample Assets)
-          </div>
+
+          <p className="text-[10px] leading-relaxed text-steel-muted/80 font-sans">
+            Concept Demo Notice: VÉRONIQUE Cal. 01 is a fictional horology showcase built to
+            demonstrate real-time WebGL product storytelling, exploded-view engineering, and live
+            material configuration. Original glTF model adapted with texture resizing and Draco
+            geometry compression under CC BY 4.0.
+          </p>
         </div>
       </div>
     </footer>

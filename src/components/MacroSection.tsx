@@ -107,10 +107,10 @@ export default function MacroSection({ edition }: MacroSectionProps) {
             className="font-mono text-[11px] tracking-[0.26em] uppercase transition-colors duration-500"
             style={{ color: edition.accentSoftHex }}
           >
-            02 · МАКРО-ИНСПЕКЦИЯ
+            02 · MACRO INSPECTION
           </p>
           <h2 className="mt-1 font-display text-2xl sm:text-4xl text-steel-bright font-normal">
-            Геометрия корпуса и циферблата
+            Case &amp; Dial Geometry
           </h2>
         </div>
 
@@ -164,7 +164,7 @@ export default function MacroSection({ edition }: MacroSectionProps) {
                 className="font-mono text-[10px] tracking-[0.24em] uppercase"
                 style={{ color: edition.accentSoftHex }}
               >
-                УЗЕЛ {callout.index}
+                ASSEMBLY {callout.index}
               </span>
               <span className="tabular-nums-mono text-[10px] tracking-[0.16em] text-steel-muted">
                 {callout.metric}
@@ -189,9 +189,9 @@ export default function MacroSection({ edition }: MacroSectionProps) {
       {/* Bottom scrub ruler */}
       <div className="max-w-7xl mx-auto w-full">
         <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.22em] uppercase text-steel-muted mb-2">
-          <span>ЦИФЕРБЛАТ</span>
-          <span>ТАХИМЕТР</span>
-          <span>ПУШЕРЫ</span>
+          <span>DIAL</span>
+          <span>TACHYMETER</span>
+          <span>PUSHERS</span>
         </div>
         <div className="h-px w-full bg-steel/15 overflow-hidden">
           <div

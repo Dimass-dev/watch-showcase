@@ -36,7 +36,7 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
           const rampUp = Math.max(0, Math.min(1, (p - 0.08) / 0.26));
           const rampDown = 1 - Math.max(0, Math.min(1, (p - 0.76) / 0.22));
           const explodeFactor = rampUp * rampDown;
-          const gaugeText = `+${(explodeFactor * 14.2).toFixed(1)} ММ`;
+          const gaugeText = `+${(explodeFactor * 14.2).toFixed(1)} MM`;
           if (explodeGaugeRef.current && gaugeText !== lastGaugeText) {
             lastGaugeText = gaugeText;
             explodeGaugeRef.current.textContent = gaugeText;
@@ -94,25 +94,25 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
                 className="font-mono text-[11px] tracking-[0.26em] uppercase transition-colors duration-500"
                 style={{ color: edition.accentSoftHex }}
               >
-                03 · КАЛИБР И АРХИТЕКТУРА
+                03 · CALIBRE &amp; ARCHITECTURE
               </span>
               <span className="tabular-nums-mono text-[11px] text-steel-muted">
-                РАЗНЕСЕНИЕ:{' '}
+                SEPARATION:{' '}
                 <span ref={explodeGaugeRef} className="text-champagne">
-                  +0.0 ММ
+                  +0.0 MM
                 </span>
               </span>
             </div>
 
             <h2 className="font-display text-4xl sm:text-5xl text-steel-bright font-normal leading-[1.06]">
-              Послойная анатомия
-              <span className="block italic text-steel/80">калибра Cal. 01</span>
+              Layered Anatomy
+              <span className="block italic text-steel/80">of Calibre Cal. 01</span>
             </h2>
 
             <p className="text-sm sm:text-base leading-relaxed text-steel-muted font-light">
-              По мере прокрутки узлы корпуса и механизма разводятся вдоль оптической оси, раскрывая
-              сэндвич-конструкцию из корундового сапфира, цельнофрезерованного безеля, колонного
-              колеса и герметичной задней крышки.
+              As you scroll, case and movement assemblies separate along the optical axis—revealing
+              the sandwich architecture of corundum sapphire, milled bezel, column-wheel core, and
+              sealed caseback.
             </p>
           </div>
 
@@ -149,10 +149,10 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
           {/* Compact horology telemetry strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             {[
-              { k: '312', v: 'деталей' },
-              { k: '39', v: 'рубинов' },
-              { k: '4 Гц', v: 'баланс' },
-              { k: '1/8 с', v: 'шаг стрелки' },
+              { k: '312', v: 'parts' },
+              { k: '39', v: 'jewels' },
+              { k: '4 Hz', v: 'balance' },
+              { k: '1/8 s', v: 'sweep' },
             ].map((stat) => (
               <div
                 key={stat.v}
@@ -171,10 +171,10 @@ export default function CalibreSection({ edition }: CalibreSectionProps) {
         <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 sticky top-28 h-[72vh] items-end justify-end pointer-events-none">
           <div className="horology-glass px-4 py-3 max-w-xs text-right">
             <p className="font-mono text-[10px] tracking-[0.22em] uppercase text-champagne">
-              АКСОНОМЕТРИЯ · +Z / −Z
+              AXONOMETRIC · +Z / −Z
             </p>
             <p className="mt-1 text-xs text-steel-muted leading-relaxed">
-              Сапфир · Тахиметрический рант · Стрелки · Циферблат · Мосты · Задняя крышка
+              Sapphire · Tachymeter Bezel · Hands · Dial · Bridges · Caseback
             </p>
           </div>
         </div>

@@ -54,7 +54,7 @@ export default function EditionSwitcher({
           <div className="hidden lg:inline-flex items-center gap-3 self-start horology-glass px-4 py-2.5">
             <Sparkles className="w-3.5 h-3.5" style={{ color: edition.accentHex }} />
             <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-steel-muted">
-              СВЕТ И МАТЕРИАЛ В РЕАЛЬНОМ ВРЕМЕНИ
+              REAL-TIME STUDIO LIGHTING &amp; PBR MATERIALS
             </span>
           </div>
         </div>
@@ -66,10 +66,10 @@ export default function EditionSwitcher({
               className="font-mono text-[11px] tracking-[0.26em] uppercase transition-colors duration-500"
               style={{ color: edition.accentSoftHex }}
             >
-              04 · ИСПОЛНЕНИЯ И ОТДЕЛКА
+              04 · EDITIONS &amp; FINISHES
             </p>
             <h2 className="font-display text-4xl sm:text-5xl text-steel-bright font-normal">
-              Три характера металла
+              Three Characters of Metal
             </h2>
           </div>
 
@@ -77,7 +77,7 @@ export default function EditionSwitcher({
           <div
             className="grid grid-cols-3 gap-2 p-1.5 horology-glass"
             role="tablist"
-            aria-label="Выбор исполнения часов"
+            aria-label="Select watch edition"
           >
             {WATCH_EDITIONS.map((item) => {
               const isSelected = item.id === activeEditionId;
@@ -156,7 +156,7 @@ export default function EditionSwitcher({
 
                   <div className="text-left sm:text-right">
                     <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                      Ориентир бутика
+                      Boutique Reference
                     </span>
                     <span className="tabular-nums-mono text-xl sm:text-2xl text-steel-bright">
                       {edition.price}
@@ -171,7 +171,7 @@ export default function EditionSwitcher({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-steel/12">
                   <div>
                     <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                      Материал корпуса
+                      Case Material
                     </span>
                     <span className="mt-1 block text-sm text-steel-bright">
                       {edition.caseMaterial}
@@ -179,19 +179,19 @@ export default function EditionSwitcher({
                   </div>
                   <div>
                     <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                      Отделка поверхностей
+                      Surface Finish
                     </span>
                     <span className="mt-1 block text-sm text-steel-bright">{edition.finish}</span>
                   </div>
                   <div>
                     <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                      Ремешок и застёжка
+                      Strap &amp; Clasp
                     </span>
                     <span className="mt-1 block text-sm text-steel-bright">{edition.strap}</span>
                   </div>
                   <div>
                     <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-steel-muted">
-                      Снаряжённая масса
+                      Total Weight
                     </span>
                     <span className="mt-1 block tabular-nums-mono text-sm text-steel-bright">
                       {edition.weight}
@@ -202,7 +202,7 @@ export default function EditionSwitcher({
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
                   <div className="inline-flex items-center gap-2 text-xs text-steel-muted">
                     <Check className="w-3.5 h-3.5" style={{ color: edition.accentHex }} />
-                    <span>Индивидуальный номер гравируется на задней крышке</span>
+                    <span>Individually numbered engraving on caseback</span>
                   </div>
 
                   <button
@@ -211,7 +211,7 @@ export default function EditionSwitcher({
                     className="px-5 py-2.5 font-mono text-[11px] tracking-[0.2em] uppercase text-obsidian font-medium transition-all duration-300 hover:brightness-110"
                     style={{ backgroundColor: edition.accentHex }}
                   >
-                    Выбрать {edition.shortLabel}
+                    Select {edition.shortLabel}
                   </button>
                 </div>
               </motion.div>
